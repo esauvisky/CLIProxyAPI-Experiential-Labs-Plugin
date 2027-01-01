@@ -74,7 +74,7 @@ const (
 	pluginID      = "experiential-labs"
 	providerID    = "experiential-labs"
 	pluginName    = "Experiential Labs"
-	pluginVersion = "0.1.4"
+	pluginVersion = "0.1.5"
 	pluginAuthor  = "esauvisky"
 	pluginRepo    = "https://github.com/esauvisky/CLIProxyAPI-Experiential-Labs-Plugin"
 	pluginLogo    = "https://raw.githubusercontent.com/esauvisky/CLIProxyAPI-Experiential-Labs-Plugin/main/assets/logo.png"
@@ -290,6 +290,8 @@ func handleMethod(method string, request []byte) ([]byte, error) {
 	case pluginabi.MethodResponseInterceptAfter:
 		return handleResponseInterceptAfter(request)
 
+	case pluginabi.MethodModelStatic:
+		return handleModelStatic()
 	case pluginabi.MethodModelForAuth:
 		return handleModelForAuth(request)
 

@@ -64,6 +64,23 @@ func lookupConfirmedModel(modelID string) (modelSpec, error) {
 	return spec, nil
 }
 
+func handleModelStatic() ([]byte, error) {
+	created := time.Now().Unix()
+	ids := make([]string, 0, len(confirmedModels))
+	for id := range confirmedModels {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	models := make([]pluginapi.ModelInfo, 0, len(ids))
+	for _, id := range ids {
+		models = append(models, modelInfoFor(id, created))
+	}
+	return okEnvelope(pluginapi.ModelResponse{
+		Provider: providerID,
+		Models:   models,
+	})
+}
+
 func handleModelForAuth(raw []byte) ([]byte, error) {
 	var req rpcAuthModelRequest
 	if errUnmarshal := json.Unmarshal(raw, &req); errUnmarshal != nil {

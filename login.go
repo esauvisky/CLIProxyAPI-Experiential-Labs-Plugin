@@ -55,10 +55,13 @@ func handleManagement(raw []byte) ([]byte, error) {
 	}
 	observeOriginFromHeaders(req.Headers)
 	cleanedPath := strings.TrimRight(strings.TrimSpace(req.Path), "/")
-	if strings.HasSuffix(cleanedPath, "/plugins/"+pluginID+"/login") {
-		if strings.EqualFold(req.Method, http.MethodPost) {
+	if strings.EqualFold(req.Method, http.MethodPost) {
+		if strings.HasSuffix(cleanedPath, "/plugins/"+pluginID+"/login") {
 			return handleLoginSubmit(req.Body)
 		}
+		return nil, fmt.Errorf("unsupported path %s for %s", req.Path, req.Method)
+	}
+	if !strings.EqualFold(req.Method, http.MethodGet) {
 		return nil, fmt.Errorf("unsupported method %s for %s", req.Method, req.Path)
 	}
 
@@ -147,10 +150,15 @@ function deobfuscateCPAStore(payload) {
 }
 
 function detectStoredManagementKey() {
-  const authRaw = localStorage.getItem('cli-proxy-auth');
-  if (authRaw === null) return '';
-  const k = JSON.parse(deobfuscateCPAStore(authRaw)).state.managementKey;
-  return typeof k === 'string' ? k.trim() : '';
+  try {
+    const authRaw = localStorage.getItem('cli-proxy-auth');
+    if (authRaw === null) return '';
+    const parsed = JSON.parse(deobfuscateCPAStore(authRaw));
+    const k = parsed && parsed.state && parsed.state.managementKey;
+    return typeof k === 'string' ? k.trim() : '';
+  } catch (_) {
+    return '';
+  }
 }
 
 const initialKey = detectStoredManagementKey();
