@@ -108,6 +108,10 @@ int main(int argc, char **argv) {
 	require_contains(&plugin, "auth.identifier", NULL, "experiential-labs");
 	require_contains(&plugin, "executor.identifier", NULL, "experiential-labs");
 	require_contains(&plugin, "quota.identifier", NULL, "experiential-labs");
+	require_contains(&plugin, "model.static", NULL, "gpt-6-astra");
+	require_contains(&plugin, "management.handle",
+		"{\"method\":\"GET\",\"path\":\"/v0/resource/plugins/experiential-labs/login\"}",
+		"PCFkb2N0eXBlIGh0bWw");
 	require_rejects(&plugin, "auth.parse",
 					"{\"RawJSON\":\"eyJ0eXBlIjoiZXhwZXJpZW50aWFsLWxhYnMifQ==\"}");
 	require_rejects(&plugin, "model.for_auth", "{}");
